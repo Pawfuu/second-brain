@@ -1,51 +1,59 @@
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { Icon } from "./components/Icon";
+import { Sidebar } from "./components/Sidebar";
+import type { Page } from "./data/navigation";
+import { DailyQuests } from "./pages/DailyQuests";
+import { Dashboard } from "./pages/Dashboard";
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+// main.tsx imports this default export as the root React component.
+export default function App() {
+  // State survives re-renders. Both the sidebar and the main panel read
+  // the same page, so one click keeps their labels in sync.
+  const [currentPage, setCurrentPage] = useState<Page>("Dashboard");
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth < 640);
+  const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+  function toggleSidebar() {
+    // React supplies the previous value when it processes the click.
+    setCollapsed((previous) => !previous);
   }
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <div className="flex h-screen">
+      <Sidebar currentPage={currentPage} collapsed={collapsed} onSelect={setCurrentPage} />
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center gap-4 border-b border-line px-4">
+          <button
+            className="grid size-8 place-items-center rounded-md text-muted hover:bg-white/5 hover:text-white"
+            onClick={toggleSidebar}
+            aria-controls="sidebar"
+            aria-expanded={!collapsed}
+            aria-label={toggleLabel}
+            title={toggleLabel}
+          >
+            <Icon name="Sidebar" />
+          </button>
+          <span className="border-l border-line pl-4 text-sm font-medium">{currentPage}</span>
+          <span className="ml-auto hidden items-center gap-2 text-xs text-muted sm:flex">
+            <Icon name="Drive" /> Local only
+          </span>
+        </header>
+
+        <main className="grid min-h-0 flex-1 overflow-auto p-6 text-center" aria-live="polite">
+          {/* Only the selected view is mounted. All unfinished pages share one message. */}
+          {currentPage === "Dashboard" ? (
+            <Dashboard />
+          ) : currentPage === "Daily Quests" ? (
+            <DailyQuests />
+          ) : (
+            <section className="m-auto pb-12">
+              <h1>{currentPage}</h1>
+              <p>This page is planned for a future update.</p>
+            </section>
+          )}
+        </main>
       </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+    </div>
   );
 }
-
-export default App;
