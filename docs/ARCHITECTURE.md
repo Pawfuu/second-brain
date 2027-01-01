@@ -21,12 +21,14 @@ Clicking a sidebar button calls the function App passed down. React updates the 
 
 ## Daily Quests
 
-`src/pages/DailyQuests.tsx` places the form on the page. Code specific to quests lives together in `src/features/quests/`. Tests under `exercises/chapter-1/` import those production modules directly. The app has no dependency on exercise files.
+`src/pages/DailyQuests.tsx` places the form on the page. Code specific to quests lives together in `src/features/quests/`. The app has no dependency on the [historical lesson tests](TEST_PLAN.md#historical-checks-for-lessons-16).
 
 - `quest.ts` defines the current `Quest` fields and exports the learner's example. `QuestForm.tsx` uses the title as a hint only.
 - `quest-draft.ts` defines the two fields for creation. The learner's `canCreateQuest` checks the title and calls `isValidPriority` from `priority.ts`.
-- `QuestForm` owns the draft and latest submitted quest in React state. It derives readiness from `canCreateQuest`. A valid submission updates the preview and resets the fields. Leaving the page discards this state.
-- Lesson 7 adds a callback type and an empty list container. The learner will connect them so `DailyQuests` owns the submitted quests and `QuestForm` owns only the draft.
+- `QuestForm` owns the draft. It derives readiness from `canCreateQuest`. A valid submission sends one trimmed quest through the `onCreate` callback and resets the fields.
+- `QuestForm` assigns a UUID once per valid submission. `DailyQuests` owns the submitted array and renders one row per quest in creation order. The checkbox calls `toggleQuest` with the stored ID, so duplicate titles can change independently. The React row key uses only this ID and stays stable across title changes.
+- Lesson 9 provides a hidden editor and a disabled Edit button on each row. The `editQuest` placeholder leaves the list unchanged. Draft handling, saving and cancellation are learner tasks.
+- Toggling the sidebar keeps the page mounted. Leaving the page discards the array. Persistence is still planned.
 
 ## How the desktop window gets its content
 
@@ -49,4 +51,4 @@ There is no database yet. Decide the database path and filename when storage wor
 - Put shared domain types in `src/types/` and typed data access functions in `src/data/`. Keep SQL out of UI components. Use the Tauri SQL plugin with SQLite, bound parameters and reviewed, versioned migrations registered by the Rust host.
 - Planned flow runs from a UI event through a React handler and a data function to local SQLite. Refresh state after a successful write and show errors on failure.
 - Grant only scoped permissions. Later Markdown journals may use app storage or explicitly selected folders.
-- Plan manual validated backup export and import for Phase 6. Decide the format and schema version then. Avoid syncing a live SQLite file between machines.
+- Plan versioned export, automatic local backups and validated, transactional restore alongside [local storage](SECOND-BRAIN-JAN10.md#local-storage-and-recovery). Include each new record type in recovery drills. Transfer backups between systems instead of syncing a live SQLite file.

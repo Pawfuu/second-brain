@@ -31,12 +31,12 @@ Open `http://localhost:1420`. Stop Vite with Ctrl+C before running `npm run taur
 - `npm ci` recreates `node_modules/` from `package-lock.json` on a fresh checkout or after dependencies change. Skip this step when your installation is current. Keep source and lockfiles across operating systems. Build `node_modules/`, `dist/` and `src-tauri/target/` separately on each system.
 - `npm run dev` provides quick frontend feedback. `npm run build` runs TypeScript first, then Vite builds production files. `npm run preview` serves that output locally for inspection.
 - `npm run tauri dev` launches the desktop development window and starts Vite itself. Port 1420 must be free. `npm run tauri build` is the heavier native release and packaging command. Test packages on each target OS.
-- `npm run test:lesson1` runs three Node assertions, then checks the exercise with TypeScript if all assertions pass. The lesson is independent of both Vite and Rust.
+- See the [current verification steps](TEST_PLAN.md). The earlier Lesson 1–3 commands depend on exercise files absent from the January 2 foundation checkout.
 - `git status --short` lists pending changes. `git diff --check` reports whitespace errors in tracked changes. Review new files separately.
 
 ## Working with 4 GB RAM
 
-Use the lesson command alone during TypeScript practice. For layout work, use one Vite server and one browser tab. Close unused tools before a native build. Keep the Rust build cache between runs. The first native compile took about 12 minutes on the learner's laptop.
+For frontend work, use one Vite server and one browser tab. Close unused tools before a native build. Keep the Rust build cache between runs. The first native compile took about 12 minutes on the learner's laptop.
 
 If native compilation puts pressure on RAM, limit Cargo to one build job for that run with `CARGO_BUILD_JOBS=1 npm run tauri dev` in Bash. In a fresh PowerShell window, set `$env:CARGO_BUILD_JOBS = "1"` before `npm run tauri dev`. Close that shell afterwards to drop the setting. Fewer parallel jobs can take longer.
 

@@ -1,5 +1,17 @@
 # Reading the application
 
+## What npm run build does
+
+Run `npm run build` from the project root to check whether the frontend is ready to package. `npm run` looks up a named script in [package.json](../package.json). In this project, `build` runs `tsc && vite build`.
+
+1. **`tsc` checks TypeScript.** It reads [tsconfig.json](../tsconfig.json) and checks the code under `src/`. For example, if a calculator expects a number and receives the text `"5"`, TypeScript can report the mismatch. Here `noEmit` tells TypeScript to check without writing JavaScript files.
+2. **`&&` means continue only if the first command succeeds.** When TypeScript reported the misspelled method name, the build stopped here. Old files in `dist/` can still be present after a failed check.
+3. **`vite build` prepares the frontend.** Vite turns the app into HTML, JavaScript, CSS and assets in `dist/`. It leaves the source files alone. A successful run ends with a message like `✓ built in 496ms`. The time varies.
+
+The Lesson 8 tests checked `toggleQuest` in isolation. They passed even when TypeScript found problems in the form and page. The browser check then verified that clicking a real checkbox updated the correct row. These are three different checks.
+
+Use `npm run dev` to work on the live UI. Desktop packaging is a separate step with `npm run tauri build`, which also builds the Rust application.
+
 ## From startup to a visible page
 
 1. `index.html` loads `src/main.tsx`. The `root` element is an empty place for React to draw. `createRoot` connects React to that element. `render` displays `<App />`. StrictMode adds development checks.
@@ -209,7 +221,7 @@ console.log(scores.length === 0 ? "No scores" : "Scores available");
 
 ### How a quest moves through the app
 
-Follow one “Walk” submission through the intended design. This describes the goal of the open TODOs.
+Follow one “Walk” submission through the verified Lesson 7 implementation.
 
 1. [DailyQuests.tsx](../src/pages/DailyQuests.tsx) displays the form and supplies a callback. The page keeps the submitted entries.
 2. [QuestForm.tsx](../src/features/quests/QuestForm.tsx) holds the text and priority while the user types. [quest-draft.ts](../src/features/quests/quest-draft.ts) checks whether the draft is ready.
@@ -218,7 +230,7 @@ Follow one “Walk” submission through the intended design. This describes the
 
 ### Practical tasks
 
-Continue from your existing edits. The mentor supplied the callback type and list container. The implementation is yours.
+These were the learner's Lesson 7 tasks, verified on January 2. The mentor supplied the callback type and list container.
 
 1. **Page state.** Keep every submitted quest in creation order. Preserve previous entries when a new quest arrives.
 2. **Form communication.** Connect the two components so each valid submission reaches the page once. Keep the existing validation and reset behavior.
@@ -249,49 +261,192 @@ From the project root, run `npm run dev`. Open the local URL it prints, select *
 | A second submission makes the first disappear | **Logic.** Trace which entries are present before and after the update. |
 | The list has entries but no rows appear | **Rendering.** Check what the callback returns for one item. |
 
-## Reusing Lessons 1–3
+## Lesson 8 — Complete and reopen one quest
 
-The tests in `exercises/chapter-1/` import your production code from `src/features/quests/`. The mentor used `Pick` to describe a draft using just the title and priority fields from `Quest`. Your `canCreateQuest` function checks the trimmed title and calls your `isValidPriority` function. The form uses the result for its live draft message.
+### What we are building and why
 
-In the three lesson commands, `&&` runs the TypeScript check only after the value tests pass. `--ignoreConfig` isolates the file from the app config, `--noEmit` prevents output files, `--strict` enables checks and `--skipLibCheck` skips checking library declarations. The target and module options describe modern JavaScript running under Node. Lesson 3 uses `--allowImportingTsExtensions` so Node and TypeScript can use the same explicit file paths.
+Create **Walk**, **Read**, then another **Walk**. Checking the second Walk should mark only that row done. Unchecking it should reopen it. Both walks may even have the same priority. How can the app tell them apart?
 
-## Earlier planning example for a future phase
+This lesson has two ideas. Give each entry a **stable ID**, then **update one entry without changing the previous state**. The list still lives in memory while Daily Quests is open.
 
-The following original design note illustrates a possible future update helper. It is outside the application and independent of the Chapter 1 exercise.
+### Part A — A name can repeat, an ID should not
 
+Think of two library copies of the same book. They share a title but each has a different barcode. Moving a book to another shelf never changes its barcode. Likewise, a row's position can change while its ID stays the same.
 
-```ts
-// Status must be one of the three exact column names used by our data model.
-type QuestStatus = 'not_started' | 'in_progress' | 'done';
+JavaScript provides `crypto.randomUUID()` to generate an identifier on your device. A UUID is a long string designed to be unique. You can call this function offline. Read the expression in three pieces.
 
-type Quest = {
-  id: string;             // Stable ID, used to find the correct quest.
-  title: string;          // Visible task name.
-  status: QuestStatus;    // Which board column displays this quest.
-};
+| Part | Meaning |
+| --- | --- |
+| `crypto` | A built-in browser object. No package or import is needed. |
+| `.randomUUID` | The dot selects a function on that object. |
+| `()` | Run the function now, with no arguments. Calling it again generates a fresh value. |
 
-// Pure function: receives existing quests and returns a NEW list after one status change.
-// A pure function is easy to test without Tauri or a database.
-export function changeQuestStatus(
-  quests: Quest[],
-  questId: string,
-  nextStatus: QuestStatus,
-): Quest[] {
-  return quests.map((quest) => {
-    // Other tasks stay unchanged, including their original object references.
-    if (quest.id !== questId) return quest;
+Try this in the browser console on the local Vite page.
 
-    // The spread syntax copies quest fields instead of mutating React state directly.
-    return { ...quest, status: nextStatus };
-  });
-}
+```js
+const bookA = crypto.randomUUID();
+const bookB = crypto.randomUUID();
+const borrowed = bookA;
+console.log(bookA === bookB);
+console.log(bookA === borrowed);
 ```
 
-- `type` defines shape/allowed values; it doesn't create runtime data.
-- `.map()` visits each Quest and builds a new array.
-- The `if` condition ensures we edit only the matching ID.
-- `{ ...quest, status: nextStatus }` copies one object and overrides status.
-- **This helper alone doesn't save to SQLite.** The UI event handler must invoke a repository update and correctly handle success/errors before reflecting durable persistence.
+**Expected console output**
+
+```text
+false
+true
+```
+
+`===` compares the two values. The first comparison checks two separately generated strings. The second checks a string against the same value we kept under another name.
+
+**In Second Brain**, a valid submission creates one quest. That's when it needs its ID. React may render the page many times. Reuse the stored ID as the row's `key` each time. A key helps React recognize the row. Your code also needs the ID to locate the right object. A title can repeat and an array index describes a position.
+
+### Part B — Change a copy and keep the original
+
+React state represents what the screen looked like for a particular render. If you edit an object directly, an earlier array may still point to that same object. A new array alone doesn't protect the objects inside it.
+
+In Lesson 7, square brackets and `...` copied array entries. Inside **object braces**, `...` copies properties. Later properties with the same name take precedence. Try this in the browser console.
+
+```js
+const postcard = { city: "Taipei", color: "blue" };
+const reprint = { ...postcard, color: "green" };
+console.log(postcard.color);
+console.log(reprint.city, reprint.color);
+```
+
+**Expected console output**
+
+```text
+blue
+Taipei green
+```
+
+- The braces after `=` create an object. The colon pairs a property name with its value.
+- `...postcard` brings the original properties into the new object. The later `color` replaces only the copy's color.
+- This is a shallow copy. The examples here use plain strings and numbers, so no nested objects need copying.
+
+**In Second Brain**, the old quest should remain unchanged. Use the `map` idea from [Lesson 7](#from-a-loop-to-an-arrow-function-to-map). Imagine a loop that must produce one result per incoming quest, even when the quest is unaffected. This time the result of each step is a quest object. Your separate rendering loop still produces JSX.
+
+### From a checkbox to the screen
+
+1. [QuestForm.tsx](../src/features/quests/QuestForm.tsx) already validates the draft. The new quest carries its ID through the existing `onCreate` callback.
+2. [DailyQuests.tsx](../src/pages/DailyQuests.tsx) owns the array. A user checks a row. That row supplies the ID for the change.
+3. [quest.ts](../src/features/quests/quest.ts) describes the data and contains the `toggleQuest` starter. It receives the current array and a target ID and returns the next array. This lets you test the behavior without a browser.
+4. React renders the updated state. A checkbox uses `checked` for its true/false value, much like the title field uses `value` for text. Its `onChange` callback runs when the user changes it. Read the checkmark from the quest's status so there is only one record of completion.
+
+### Your three tasks
+
+The mentor prepared a disabled checkbox, a helper that currently returns its input unchanged, and tests. Work in this order.
+
+1. **Identity.** Add a required string ID to the `Quest` type and a fixed sample ID to the example in `quest.ts`. Give each valid submission a fresh ID in `QuestForm.tsx`. Use that stored ID for the row key in `DailyQuests.tsx`. Remove the index parameter if it becomes unused.
+2. **Behavior.** Implement `toggleQuest` in `quest.ts`. For this lesson, use the two statuses `"not_started"` and `"done"`. A second toggle must reverse the first. Preserve IDs, titles, priorities, order and all other rows. An unknown ID leaves the contents unchanged. The starter calls the parameter `_id` because TypeScript allows an unused parameter with a leading underscore. You can rename it once you use it.
+3. **Interaction.** Connect the checkbox in `DailyQuests.tsx` to the current status and your helper. Use the page's existing state setter. Enable the checkbox once connected. Leave the submission and reset behavior intact.
+
+### Expected behavior and checks
+
+Run these commands from the project root.
+
+| Command | What to check |
+| --- | --- |
+| `node tests/quest-actions.test.mjs` | Run three checks. The starter passes the unknown-ID check. After task 2, all three should pass. |
+| `npm run dev` | Try the [two Walks check](TEST_PLAN.md#lesson-8). Only the second Walk changes. Press Ctrl+C when finished. |
+| `npm run build` | TypeScript checks the fields and callbacks, then Vite bundles the app. |
+
+### Common mistakes
+
+| Symptom | First thing to inspect |
+| --- | --- |
+| TypeScript reports a missing property | Check every place that constructs a `Quest`, including the sample. |
+| Both walks change | Check what identifies the selected row. |
+| A row disappears | Check what your array callback returns for an unaffected item. |
+| The second click does nothing | Compare the two possible starting statuses. |
+| The unit tests pass but the UI fails | Check the ID passed by the clicked row and where the checkbox gets its `checked` value. |
+
+## Lesson 9 — Edit a quest
+
+### What we are building and why
+
+Imagine two quests called “Walk”. The second is already done. You want to rename it “Evening walk” and change its priority without losing its checkmark. While typing, you should also be able to change your mind and click **Cancel**.
+
+There are two ideas to practice. Keep a temporary **edit draft** and choose **which fields** to save. Your existing ID lets you find the right quest even after the title changes.
+
+### Part A — Keep a draft until Save
+
+A draft is a temporary copy. In a drawing app, you might try a new pen size before applying it. Run this example in a browser console.
+
+```js
+const pen = { color: "blue", size: 2 };
+let preview = { ...pen, size: 5 };
+console.log(pen.size, preview.size);
+preview = null;
+console.log(pen.size, preview);
+```
+
+**Expected output**
+
+```text
+2 5
+2 null
+```
+
+- `let` allows a variable to be reassigned. The original `pen` stays available.
+- `{ ...pen, size: 5 }` creates a separate object. The later value overrides the copied size.
+- `null` means there is no preview. Discarding the copy leaves the original size alone.
+
+In React, use a state setter to replace the draft. The TypeScript type `Quest | null` means “either a quest or no open editor.” The vertical bar separates the choices. In `useState<…>(…)`, angle brackets describe the allowed type and parentheses hold the initial value. This is the same pattern you used for the latest quest in Lesson 6.
+
+Only show the editor while a draft exists. In JSX, `condition && content` shows the content when a condition is true. For example, `true && "Preview"` produces `"Preview"` in the browser console. With `false`, React displays nothing for that expression. This also keeps you from reading properties of `null`.
+
+### Part B — Save only the fields the user edited
+
+Suppose someone changes the pen color while the size preview is open. Saving the entire old preview would also restore the old color. Try this independent browser-console example.
+
+```js
+const currentPen = { color: "red", size: 2 };
+const oldPreview = { color: "blue", size: 5 };
+const result = { ...currentPen, size: oldPreview.size };
+console.log(result.color, result.size);
+```
+
+**Expected output** is `red 5`. The dot in `oldPreview.size` reads one property. Starting with the current object preserves its other values.
+
+In Daily Quests, the title and priority are editable. The current ID and completion status must survive a save. Try checking a quest while its editor is open to see why this matters.
+
+### Follow an edit
+
+1. [DailyQuests.tsx](../src/pages/DailyQuests.tsx) owns the list and will hold one temporary draft. The Edit button identifies the selected row.
+2. The two editor controls update that draft. The separate creation form should keep its own values.
+3. [quest-draft.ts](../src/features/quests/quest-draft.ts) already checks titles and priorities. Reuse `canCreateQuest` for edits.
+4. On Save, [quest.ts](../src/features/quests/quest.ts) receives the latest list and the draft. The page uses the returned list to render the result. Cancel only discards the draft.
+
+### Your tasks
+
+The mentor prepared a helper stub, tests, a disabled Edit button and a hidden editor. The behavior is yours.
+
+1. **Save one edit.** Implement `editQuest` in `quest.ts`. Match by ID, trim the new title and apply the new priority. Keep all other data and the original order. Invalid input or an unknown ID must leave the contents unchanged. Use the Lesson 8 tests as a reminder about protecting previous state.
+2. **Open and cancel.** In `DailyQuests.tsx`, add one draft in state. Open it from the chosen row, replace the hidden placeholder with conditional rendering and connect both fields. Cancel should close the editor without changing the list.
+3. **Save.** Disable Save for invalid input. Use your helper with the latest list, then close the editor after a valid save. Editing must never create a second entry. Keep the existing checkbox behavior.
+
+### Expected behavior and verification
+
+Run `node tests/quest-edit.test.mjs` to check the helper. Then run `npm run dev` and try the [Lesson 9 browser checks](TEST_PLAN.md#lesson-9). You should be able to cancel, then edit only the second Walk and keep its current checkmark. Stop Vite with Ctrl+C and run `npm run build` to check types and bundle the frontend.
+
+### Common mistakes
+
+| Symptom | Where to look |
+| --- | --- |
+| A title changes before Save | Check whether typing updates the list or the draft. |
+| TypeScript says a value might be null | Check when the editor reads its fields. |
+| Editing also toggles the checkmark | Keep the Edit button outside the checkbox label. |
+| Save loses a recent completion | Check which object's status survives the edit. |
+| Priority fails validation | Review what type a dropdown gives you in Lesson 5. |
+
+## Reusing Lessons 1–3
+
+The [historical lesson tests](TEST_PLAN.md#historical-checks-for-lessons-16) imported your production code from `src/features/quests/`. The mentor used `Pick` to describe a draft using just the title and priority fields from `Quest`. Your `canCreateQuest` function checks the trimmed title and calls your `isValidPriority` function. The form uses the result for its live draft message.
+
+In the three lesson commands, `&&` runs the TypeScript check only after the value tests pass. `--ignoreConfig` isolates the file from the app config, `--noEmit` prevents output files, `--strict` enables checks and `--skipLibCheck` skips checking library declarations. The target and module options describe modern JavaScript running under Node. Lesson 3 uses `--allowImportingTsExtensions` so Node and TypeScript can use the same explicit file paths.
 
 ## Commenting policy
 Use comments to explain **why**, important **what**, edge cases, and relationships. Avoid clutter such as `// increments i` above `i++`. JSON configuration files cannot contain standard comments; put their explanation in docs/ARCHITECTURE.md instead.

@@ -1,10 +1,11 @@
 # Second Brain • January 2027 build plan
 
-**January 10 is the target for working features. January 11–14 are for verification, fixes and handoff.** Treat these dates as planning targets. Ship a reliable build even if the feature checklist has open items. Keep the open items visible.
+**January 10 replaces the January 4 MVP deadline as the feature-complete target.** January 11–14 are for verification, optimization, repairs, documentation and release preparation. The subscription ends January 15. Keep open items visible and protect data integrity even if a date slips.
 
-## Start here • prompt for local Codex
+Start with the [branch and scope overview](PROJECT_PLAN.md), [active prompts](CODEX_PROMPTS.md), [current lesson](LEARNING_PROGRESS.md) and [test plan](TEST_PLAN.md). This file holds the full acceptance criteria. Use the [development log](DEVLOG.md) for evidence.
 
-Copy the block below into the current project session after saving this file under `docs/`.
+<details>
+<summary>Historical planning prompt from January 2. Retained for context only.</summary>
 
 ```text
 Read AGENTS.md, docs/SECOND-BRAIN-JAN10.md and the current entry in docs/LEARNING_PROGRESS.md. Check git status and the current branch. My local work may be ahead of GitHub. Preserve my Lesson 7 attempt and my Q&A.
@@ -14,9 +15,11 @@ First, update planning documentation only. Reconcile docs/PROJECT_PLAN.md, docs/
 Review Lesson 7 using DailyQuests.tsx, QuestForm.tsx and the relevant checks. If there is a blocker, explain the first one in plain English, show a tiny example unrelated to Quests, and stop for my attempt. Do not solve it. If Lesson 7 passes, give me a PR checklist and the next branch name. No Git writes, no installation and no native builds in this planning session.
 ```
 
+</details>
+
 ## Work with one branch at a time
 
-Keep `main` usable. Continue on the branch containing the actual work. Merge the foundation through a reviewed pull request after Lesson 7. Start each later branch from the updated main only after its prerequisite is merged. If a local feature branch already covers a row, reuse it. Do not create future branches in advance. The learner controls branch changes, commits, pushes, merges and tags.
+Keep `main` usable. Check for existing work and merges before recommending a PR. The January 2 checkout records foundation PR #1 merged in `e9bec9d`. Verify Lesson 7 independently of that merge. Reuse existing branches and start each later branch from updated main only after its prerequisite has merged. Do not create future branches in advance. The learner controls all Git writes, PRs and tags.
 
 Each date is an estimate. The branch name describes a deliverable, not a daily quota. Use small commits for the checkboxes inside a branch.
 
@@ -39,7 +42,7 @@ Use the checkboxes for verified behavior. For partial work, record exactly what 
 ### Foundation and quest actions
 
 - [ ] Retain local assets, dashboard, collapsible dark sidebar and responsive layout at 1366×768. Allow Harada as the initial view and Today as a quick alternative.
-- [ ] Lesson 7 accepts click or Enter, trims titles, rejects blanks, handles duplicate titles without warnings and resets the form. Sidebar collapse preserves the list. Before storage, leaving the page may reset it.
+- [x] Lesson 7 accepts click or Enter, trims titles, rejects blanks, handles duplicate titles without warnings and resets the form. Sidebar collapse preserves the list. Before storage, leaving the page may reset it.
 - [ ] Give each stored quest a stable identity once. Complete and reopen only the second Walk. Edit its title and priority, then archive or delete with a recovery or confirmation step.
 - [ ] Provide priorities 1–4, distinct work dates and deadlines, subtasks, recurring tasks without duplicate occurrences and prerequisites that flag blocked work. Reject circular dependencies.
 
@@ -88,12 +91,14 @@ Use the checkboxes for verified behavior. For partial work, record exactly what 
 
 Use one focused 45–60 minute learner block. Start with a short explanation of one unfamiliar idea, then implement one behavior, run a focused check and describe what changed. An optional second block can cover supporting work or integration. If there is only one block, carry the next feature forward. Do not compensate with longer lessons.
 
-**Learner owns** the current exercise, validation, callbacks, state changes and feature rules. **Codex may prepare** tests, migration scaffolding, configuration, layouts, boilerplate, comments and documentation. For a tight deadline, explicitly delegate one named supporting feature at a time. Require an explanation and a small change you can make independently. Preserve all learner TODOs unless you explicitly choose to delegate one.
+**Learning Mode** is the default. The learner is new to modern JavaScript, TypeScript and React and owns validation, callbacks, state changes and feature rules. Introduce at most two unfamiliar ideas. Explain purpose and syntax, give an unrelated example with expected output and connect it to the feature. Codex can prepare tests, scaffolding, configuration, layout and documentation.
+
+**Assisted Mode** applies only when the learner explicitly delegates a named supporting feature. Codex may complete that feature and supplies an implementation explanation, meaningful code comments, a data-flow walkthrough, appropriate tests and one small independent modification exercise. Preserve other learner TODOs. Follow [AGENTS.md](../AGENTS.md) in both modes.
 
 ## Reusable feature prompt
 
 ```text
-Use the next unchecked behavior on my active branch in docs/SECOND-BRAIN-JAN10.md. Check existing code first. Give me one visible goal, one unfamiliar concept explained in plain English, one unrelated syntax example and a short acceptance test. Leave the meaningful logic to me. You may prepare minimal buildable scaffolding and targeted tests. Give me the file and first action, then stop. No automatic Git operations. Keep detailed syntax notes in docs/CODE_EXPLAINED.md, optional Q&A in exercises/qna.txt and milestone results in the existing progress log. If I explicitly delegate a named feature, implement only that scope, test it and explain the data flow.
+Use Learning Mode from AGENTS.md and the next open behavior on the active branch. Review existing code, explain the new syntax with an unrelated example and output, then link the lesson, first task and focused check. Leave my implementation to me and stop. No Git writes. Use Assisted Mode only for a named supporting feature I explicitly delegate.
 ```
 
 ## Checkpoints before the subscription ends
@@ -104,8 +109,8 @@ Use the next unchecked behavior on my active branch in docs/SECOND-BRAIN-JAN10.m
 
 | Date | Verification work | Evidence to keep |
 | --- | --- | --- |
-| Jan 11 | Regression and data recovery | Run existing lesson tests and build. Try duplicates, invalid drafts, errors, upgrades and backup restoration with test data. |
-| Jan 12 | Desktop verification | Exercise packaged Windows and Arch builds offline. Record memory, navigation, local time and keyboard behavior. |
+| Jan 11 | Regression and data recovery | Run available tests and build. Log missing tests. Try duplicates, invalid drafts, errors, upgrades and backup restoration with test data. |
+| Jan 12 | Desktop verification and optimization | Exercise packaged Windows and Arch builds offline. Record memory, navigation, local time and keyboard behavior. Re-measure after changes. |
 | Jan 13 | Repair and retest | Use a short fix branch per independent defect. Prioritize loss of data, failure to launch and broken core actions. |
 | Jan 14 | Handoff | Document setup, dependency versions, storage paths, backup recovery, Git state, known issues, unresolved lessons and next steps. Save local instructions usable without AI. |
 
