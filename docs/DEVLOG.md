@@ -65,3 +65,7 @@ The learner implemented controlled fields, converted priority to a number and re
 ## 2026-12-30 · Submission review and Lesson 7
 
 The learner implemented submission and the latest quest preview. Firefox verified click and Enter submissions, trimming, resets and preservation of the last result after invalid input. The mentor added the `QuestFormProps` type, a styled list container and TODOs for the learner. The frontend build passed before and after scaffolding.
+
+## 2027-01-01 · Lesson 7 teaching update
+
+The learner requested explanations before assignments. The mentor updated the teaching rules and added unrelated examples, syntax walkthroughs and checks to the [Lesson 7 guide](CODE_EXPLAINED.md#lesson-7--keep-a-list-of-quests). Lesson 7 remains in progress. This documentation update leaves the application and the learner's TODOs unchanged.

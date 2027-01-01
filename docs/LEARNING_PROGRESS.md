@@ -1,6 +1,6 @@
 # Learning progress
 
-**Current work — [Lesson 7](#lesson-7--keep-a-list-of-quests).** Build features in the app, usually in groups of two or three tasks. The learner runs local checks and requests review when ready. Written answers stay in [qna.txt](../exercises/qna.txt). See [AGENTS.md](../AGENTS.md) for responsibilities.
+**Current work — [Lesson 7 study guide](CODE_EXPLAINED.md#lesson-7--keep-a-list-of-quests).** Start with the explanation and examples, then continue your existing work. Written answers belong in `exercises/qna.txt`. See [AGENTS.md](../AGENTS.md) for the teaching workflow.
 
 ## 2026-12-27 · Phase 0
 
@@ -44,10 +44,10 @@ In [the written answers](../exercises/qna.txt), the learner recognized that a ty
 
 ### Lesson 7 — Keep a list of quests
 
-**Ready for the learner.** Keep every submitted quest while Daily Quests is open. The mentor provided the callback type and a styled list container. The Lesson 6 preview still works.
+**In progress.** Keep every submitted quest while Daily Quests is open. Your current attempt remains yours to finish. The mentor provided the callback type, list container and teaching examples.
 
-1. In [DailyQuests.tsx](../src/pages/DailyQuests.tsx), start with an empty array of [Quest](../src/features/quests/quest.ts) objects in state. Write a handler that appends one quest to a new array, preserving earlier entries.
-2. Pass the handler as `onCreate`. In [QuestForm.tsx](../src/features/quests/QuestForm.tsx), accept `QuestFormProps` and send the existing quest object to that callback once per valid submission. Keep validation and reset behavior.
-3. In the page, use `map` for one keyed list item per title and priority, in creation order. Show an empty message before the first submission. Retire the form's latest-quest preview and its state together so the list is the only record of submitted quests.
+1. [How the form talks to the page](CODE_EXPLAINED.md#part-a--how-can-the-form-tell-the-page-what-happened) covers function arguments, props and callbacks.
+2. [How the page keeps and displays a list](CODE_EXPLAINED.md#part-b--how-does-one-value-become-a-list-of-rows) covers arrays and rendering, with comparisons to loops and if/else.
+3. [Follow a submission through both files](CODE_EXPLAINED.md#how-a-quest-moves-through-the-app), then continue the [implementation tasks](CODE_EXPLAINED.md#practical-tasks).
 
-Run `npm run dev` and try the [Lesson 7 checks](TEST_PLAN.md#lesson-7).
+When ready, use the [verification commands](CODE_EXPLAINED.md#verification-commands) and [Lesson 7 checks](TEST_PLAN.md#lesson-7).
