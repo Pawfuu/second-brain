@@ -7,20 +7,25 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "test:lesson1": "node exercises/chapter-1/quest.test.mjs && tsc --ignoreConfig --noEmit --strict --skipLibCheck --target es2022 --module nodenext src/features/quests/quest.ts",
+    "test:lesson2": "node exercises/chapter-1/priority.test.mjs && tsc --ignoreConfig --noEmit --strict --skipLibCheck --target es2022 --module nodenext src/features/quests/priority.ts",
+    "test:lesson3": "node exercises/chapter-1/quest-draft.test.mjs && tsc --ignoreConfig --noEmit --strict --skipLibCheck --target es2022 --module nodenext --allowImportingTsExtensions src/features/quests/quest-draft.ts",
     "tauri": "tauri"
   },
   "dependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
     "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2"
+    "@tauri-apps/plugin-opener": "^2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.0.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "vite": "^8.0.16",
-    "@tauri-apps/cli": "^2"
+    "vite": "^8.0.16"
   }
 }
